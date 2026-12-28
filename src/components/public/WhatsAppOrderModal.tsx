@@ -221,4 +221,100 @@ Olá! Gostaria de finalizar a compra. 😊`;
                 </div>
 
                 <div className="grid grid-cols-5 sm:grid-cols-10 gap-1.5">
-                  {activeVariation?.sizes.map((s) =>
+                  {activeVariation?.sizes.map((s) => {
+                    const isSelected = selectedSize === s.size;
+
+                    return (
+                      <button
+                        key={s.size}
+                        type="button"
+                        onClick={() => setSelectedSize(s.size)}
+                        className={`h-10 rounded-xl text-xs font-bold transition flex flex-col items-center justify-center border cursor-pointer relative ${
+                          isSelected
+                            ? 'gold-gradient text-white border-[#C9A84C] shadow-md scale-105'
+                            : 'bg-white text-zinc-800 border-zinc-200 hover:border-[#C9A84C]'
+                        }`}
+                      >
+                        <span>{s.size}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Customer Info Form */}
+              <div className="pt-2 border-t border-[#F0EAE1] space-y-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-zinc-700 mb-1">
+                      Seu Nome Completo *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="Ex: Maria Silva"
+                      value={clientName}
+                      onChange={(e) => setClientName(e.target.value)}
+                      className="w-full px-3.5 py-2 rounded-xl border border-zinc-300 text-xs text-zinc-800 focus:outline-none focus:border-[#C9A84C]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-zinc-700 mb-1">
+                      Seu WhatsApp (com DDD)
+                    </label>
+                    <input
+                      type="tel"
+                      placeholder="Ex: (11) 99999-8888"
+                      value={clientPhone}
+                      onChange={(e) => setClientPhone(e.target.value)}
+                      className="w-full px-3.5 py-2 rounded-xl border border-zinc-300 text-xs text-zinc-800 focus:outline-none focus:border-[#C9A84C]"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-zinc-700 mb-1">
+                    Observações (Opcional)
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Ex: Embalar para presente, dúvida sobre frete..."
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    className="w-full px-3.5 py-2 rounded-xl border border-zinc-300 text-xs text-zinc-800 focus:outline-none focus:border-[#C9A84C]"
+                  />
+                </div>
+              </div>
+
+              {/* Automatic Message Format Preview Box */}
+              <div className="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#E8DFC8] text-[11px] text-zinc-700 font-mono space-y-1">
+                <div className="text-[10px] uppercase font-bold text-[#9E7D2E] tracking-wider mb-1 font-sans">
+                  📱 Prévia da mensagem gerada para o WhatsApp:
+                </div>
+                <div className="whitespace-pre-wrap leading-tight text-zinc-600 bg-white p-2.5 rounded-lg border border-zinc-200">
+                  {generatedMessage}
+                </div>
+              </div>
+
+              {/* Submit CTA */}
+              <button
+                type="submit"
+                disabled={!selectedSize}
+                className={`w-full py-4 rounded-full font-bold text-sm text-white shadow-lg transition flex items-center justify-center gap-2 cursor-pointer ${
+                  !selectedSize
+                    ? 'bg-zinc-300 cursor-not-allowed'
+                    : 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-600/20 hover:scale-[1.01]'
+                }`}
+              >
+                <MessageCircle className="w-5 h-5" />
+                <span>Enviar Pedido pelo WhatsApp</span>
+              </button>
+
+            </form>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  );
+};
