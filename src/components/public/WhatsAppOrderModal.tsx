@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Product } from '../../types';
 import { useStore } from '../../context/StoreContext';
-import { X, Check, MessageCircle, Sparkles, AlertCircle, ShoppingBag, Truck, ShieldCheck, Heart } from 'lucide-react';
+import { X, MessageCircle, Sparkles } from 'lucide-react';
 
 interface WhatsAppOrderModalProps {
   product: Product | null;
@@ -18,13 +18,12 @@ export const WhatsAppOrderModal: React.FC<WhatsAppOrderModalProps> = ({ product,
   const [notes, setNotes] = useState<string>('');
   const [currentImageIndex, setCurrentImageIndex] = useState<number>(0);
 
-  // Set default color variation when product opens
+  // Set default color variation and size when product opens
   useEffect(() => {
     if (product && product.variations.length > 0) {
-      setSelectedColor(product.variations[0].colorName);
-      // Auto-select first size in stock
-      const firstInStock = product.variations[0].sizes.find((s) => s.stock > 0);
-      setSelectedSize(firstInStock ? firstInStock.size : 36);
+      const firstVariation = product.variations[0];
+      setSelectedColor(firstVariation.colorName);
+      setSelectedSize(firstVariation.sizes.length > 0 ? firstVariation.sizes[0].size : 36);
     }
     setCurrentImageIndex(0);
     setNotes('');
@@ -34,10 +33,6 @@ export const WhatsAppOrderModal: React.FC<WhatsAppOrderModalProps> = ({ product,
 
   // Find active variation object
   const activeVariation = product.variations.find((v) => v.colorName === selectedColor) || product.variations[0];
-
-  // Stock for current selected size
-  const selectedSizeStockObj = activeVariation?.sizes.find((s) => s.size === selectedSize);
-  const sizeStock = selectedSizeStockObj ? selectedSizeStockObj.stock : 0;
 
   const displayPrice = product.promotionalPrice && product.promotionalPrice < product.originalPrice
     ? product.promotionalPrice
@@ -73,11 +68,6 @@ Olá! Gostaria de finalizar a compra. 😊`;
 
     if (!clientName.trim()) {
       showToast('Por favor, informe seu nome para o pedido.', 'error');
-      return;
-    }
-
-    if (sizeStock === 0) {
-      showToast('Infelizmente essa numeração está esgotada nesta cor.', 'error');
       return;
     }
 
@@ -186,9 +176,6 @@ Olá! Gostaria de finalizar a compra. 😊`;
                       R$ {product.originalPrice.toFixed(2).replace('.', ',')}
                     </span>
                   )}
-                  <span className="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-full">
-                    Em Estoque
-                  </span>
                 </div>
               </div>
 
@@ -204,11 +191,9 @@ Olá! Gostaria de finalizar a compra. 😊`;
                       type="button"
                       onClick={() => {
                         setSelectedColor(v.colorName);
-                        // Auto update size selection if current size out of stock
-                        const currentSizeObj = v.sizes.find((s) => s.size === selectedSize);
-                        if (!currentSizeObj || currentSizeObj.stock === 0) {
-                          const available = v.sizes.find((s) => s.stock > 0);
-                          if (available) setSelectedSize(available.size);
+                        const hasSelectedSize = v.sizes.some((s) => s.size === selectedSize);
+                        if (!hasSelectedSize && v.sizes.length > 0) {
+                          setSelectedSize(v.sizes[0].size);
                         }
                       }}
                       className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${
@@ -233,112 +218,7 @@ Olá! Gostaria de finalizar a compra. 😊`;
                   <label className="text-xs font-bold text-zinc-700 uppercase tracking-wider">
                     2. Selecione a Numeração (33 ao 42):
                   </label>
-                  {selectedSize && (
-                    <span className={`text-[11px] font-semibold ${sizeStock > 0 ? 'text-emerald-700' : 'text-rose-600'}`}>
-                      {sizeStock > 0 ? `${sizeStock} un. disponíveis` : 'Esgotado nesta cor'}
-                    </span>
-                  )}
                 </div>
 
                 <div className="grid grid-cols-5 sm:grid-cols-10 gap-1.5">
-                  {activeVariation?.sizes.map((s) => {
-                    const isAvailable = s.stock > 0;
-                    const isSelected = selectedSize === s.size;
-
-                    return (
-                      <button
-                        key={s.size}
-                        type="button"
-                        disabled={!isAvailable}
-                        onClick={() => setSelectedSize(s.size)}
-                        className={`h-10 rounded-xl text-xs font-bold transition flex flex-col items-center justify-center border cursor-pointer relative ${
-                          isSelected
-                            ? 'gold-gradient text-white border-[#C9A84C] shadow-md scale-105'
-                            : isAvailable
-                            ? 'bg-white text-zinc-800 border-zinc-200 hover:border-[#C9A84C]'
-                            : 'bg-zinc-100 text-zinc-300 border-zinc-200 cursor-not-allowed line-through'
-                        }`}
-                      >
-                        <span>{s.size}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Customer Info Form */}
-              <div className="pt-2 border-t border-[#F0EAE1] space-y-3">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-semibold text-zinc-700 mb-1">
-                      Seu Nome Completo *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="Ex: Maria Silva"
-                      value={clientName}
-                      onChange={(e) => setClientName(e.target.value)}
-                      className="w-full px-3.5 py-2 rounded-xl border border-zinc-300 text-xs text-zinc-800 focus:outline-none focus:border-[#C9A84C]"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-zinc-700 mb-1">
-                      Seu WhatsApp (com DDD)
-                    </label>
-                    <input
-                      type="tel"
-                      placeholder="Ex: (11) 99999-8888"
-                      value={clientPhone}
-                      onChange={(e) => setClientPhone(e.target.value)}
-                      className="w-full px-3.5 py-2 rounded-xl border border-zinc-300 text-xs text-zinc-800 focus:outline-none focus:border-[#C9A84C]"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-zinc-700 mb-1">
-                    Observações (Opcional)
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="Ex: Embalar para presente, dúvida sobre frete..."
-                    value={notes}
-                    onChange={(e) => setNotes(e.target.value)}
-                    className="w-full px-3.5 py-2 rounded-xl border border-zinc-300 text-xs text-zinc-800 focus:outline-none focus:border-[#C9A84C]"
-                  />
-                </div>
-              </div>
-
-              {/* Automatic Message Format Preview Box */}
-              <div className="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#E8DFC8] text-[11px] text-zinc-700 font-mono space-y-1">
-                <div className="text-[10px] uppercase font-bold text-[#9E7D2E] tracking-wider mb-1 font-sans">
-                  📱 Prévia da mensagem gerada para o WhatsApp:
-                </div>
-                <div className="whitespace-pre-wrap leading-tight text-zinc-600 bg-white p-2.5 rounded-lg border border-zinc-200">
-                  {generatedMessage}
-                </div>
-              </div>
-
-              {/* Submit CTA */}
-              <button
-                type="submit"
-                disabled={!selectedSize || sizeStock === 0}
-                className={`w-full py-4 rounded-full font-bold text-sm text-white shadow-lg transition flex items-center justify-center gap-2 cursor-pointer ${
-                  !selectedSize || sizeStock === 0
-                    ? 'bg-zinc-300 cursor-not-allowed'
-                    : 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-600/20 hover:scale-[1.01]'
-                }`}
-              >
-                <MessageCircle className="w-5 h-5" />
-                <span>Enviar Pedido pelo WhatsApp</span>
-              </button>
-
-            </form>
-          </div>
-
-        </div>
-      </div>
-    </div>
-  );
-};
+                  {activeVariation?.sizes.map((s) =>
