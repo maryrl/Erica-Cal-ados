@@ -4,7 +4,6 @@ import { Product } from '../../types';
 import logoImg from '../../assets/logo.jpg';
 import { DashboardOverview } from './DashboardOverview';
 import { ProductManagement } from './ProductManagement';
-import { StockManagement } from './StockManagement';
 import { OrderManagement } from './OrderManagement';
 import { ClientCRM } from './ClientCRM';
 import { MarketingCommunication } from './MarketingCommunication';
@@ -14,7 +13,6 @@ import { SystemSettings } from './SystemSettings';
 import {
   LayoutDashboard,
   Package,
-  Boxes,
   ShoppingBag,
   Users,
   MessageSquare,
@@ -23,10 +21,7 @@ import {
   LogOut,
   Eye,
   Menu,
-  X,
-  Bell,
-  Sparkles,
-  ChevronRight
+  X
 } from 'lucide-react';
 
 interface AdminLayoutProps {
@@ -39,12 +34,11 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ onPreviewProductFromAd
     logoutAdmin,
     setCurrentView,
     orders,
-    products,
     storeConfig
   } = useStore();
 
   const [activeTab, setActiveTab] = useState<
-    'overview' | 'produtos' | 'estoque' | 'pedidos' | 'crm' | 'comunicacao' | 'cms' | 'configuracoes'
+    'overview' | 'produtos' | 'pedidos' | 'crm' | 'comunicacao' | 'cms' | 'configuracoes'
   >('overview');
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -52,21 +46,9 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ onPreviewProductFromAd
   // Counts for badges
   const pendingOrders = orders.filter((o) => o.status === 'Aguardando' || o.status === 'Confirmado').length;
 
-  let lowStockCount = 0;
-  products.forEach((p) => {
-    p.variations.forEach((v) => {
-      v.sizes.forEach((s) => {
-        if (s.stock > 0 && s.stock <= storeConfig.lowStockThreshold) {
-          lowStockCount++;
-        }
-      });
-    });
-  });
-
   const menuItems = [
     { id: 'overview', label: 'Dashboard & Vendas', icon: LayoutDashboard },
     { id: 'produtos', label: 'Gestão de Produtos', icon: Package },
-    { id: 'estoque', label: 'Controle de Estoque', icon: Boxes, badge: lowStockCount > 0 ? lowStockCount : null, badgeColor: 'bg-rose-500 text-white' },
     { id: 'pedidos', label: 'Pedidos WhatsApp (Kanban)', icon: ShoppingBag, badge: pendingOrders > 0 ? pendingOrders : null, badgeColor: 'bg-[#C9A84C] text-white' },
     { id: 'crm', label: 'CRM — Clientes', icon: Users },
     { id: 'comunicacao', label: 'Disparos WA & E-mail', icon: MessageSquare },
@@ -229,7 +211,6 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ onPreviewProductFromAd
         {activeTab === 'produtos' && (
           <ProductManagement onPreviewProduct={onPreviewProductFromAdmin} />
         )}
-        {activeTab === 'estoque' && <StockManagement />}
         {activeTab === 'pedidos' && <OrderManagement />}
         {activeTab === 'crm' && <ClientCRM />}
         {activeTab === 'comunicacao' && <MarketingCommunication />}
