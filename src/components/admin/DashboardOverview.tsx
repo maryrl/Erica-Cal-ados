@@ -3,10 +3,9 @@ import { useStore } from '../../context/StoreContext';
 import {
   DollarSign,
   ShoppingBag,
-  AlertTriangle,
+  Package,
   Users,
   TrendingUp,
-  Award,
   ArrowUpRight,
   Sparkles,
   RefreshCw
@@ -28,7 +27,7 @@ interface DashboardOverviewProps {
 }
 
 export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onNavigateTab }) => {
-  const { orders, products, clients, storeConfig, resetToDemoData } = useStore();
+  const { orders, products, clients, resetToDemoData } = useStore();
 
   // Financial calculations
   const totalRevenue = orders
@@ -36,18 +35,6 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onNavigate
     .reduce((acc, o) => acc + o.total, 0);
 
   const pendingOrdersCount = orders.filter((o) => o.status === 'Aguardando' || o.status === 'Confirmado').length;
-
-  // Calculate low stock items count (< lowStockThreshold)
-  let lowStockCount = 0;
-  products.forEach((p) => {
-    p.variations.forEach((v) => {
-      v.sizes.forEach((s) => {
-        if (s.stock > 0 && s.stock <= storeConfig.lowStockThreshold) {
-          lowStockCount++;
-        }
-      });
-    });
-  });
 
   // Sales Trend Chart Data
   const salesData = [
@@ -83,7 +70,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onNavigate
             <span>Resumo Executivo em Tempo Real</span>
           </div>
           <h2 className="font-serif text-2xl font-bold text-white mt-1">
-            Painel Geral de Vendas & Estoque
+            Painel Geral de Vendas
           </h2>
           <p className="text-xs text-zinc-400 mt-1">
             Métricas integradas do catálogo online e pedidos via WhatsApp.
@@ -147,24 +134,24 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onNavigate
           </div>
         </div>
 
-        {/* Card 3: Low Stock Warnings */}
+        {/* Card 3: Catalog Products */}
         <div
-          onClick={() => onNavigateTab('estoque')}
+          onClick={() => onNavigateTab('produtos')}
           className="bg-white p-5 rounded-2xl border border-[#F0EAE1] shadow-2xs hover:shadow-md transition cursor-pointer group"
         >
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-bold uppercase tracking-wider text-zinc-500">
-              Alertas de Estoque Baixo
+              Produtos no Catálogo
             </span>
-            <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center font-bold group-hover:scale-110 transition">
-              <AlertTriangle className="w-5 h-5" />
+            <div className="w-10 h-10 rounded-xl bg-amber-50 text-[#9E7D2E] flex items-center justify-center font-bold group-hover:scale-110 transition">
+              <Package className="w-5 h-5" />
             </div>
           </div>
           <div className="font-serif text-2xl font-bold text-[#1A1A1A]">
-            {lowStockCount} itens críticos
+            {products.length} modelos
           </div>
-          <div className="flex items-center gap-1 text-xs text-rose-600 font-semibold mt-2 group-hover:underline">
-            <span>Ajustar estoque por numeração</span>
+          <div className="flex items-center gap-1 text-xs text-[#C9A84C] font-semibold mt-2 group-hover:underline">
+            <span>Gerenciar catálogo</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
           </div>
         </div>
