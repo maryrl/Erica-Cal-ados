@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useStore } from '../../context/StoreContext';
-import { Product, CategoryType, ProductStatus, ColorVariation, SizeStock } from '../../types';
+import { Product, CategoryType, ProductStatus, ColorVariation } from '../../types';
 import {
   Plus,
   Edit2,
@@ -8,18 +8,15 @@ import {
   Eye,
   Sparkles,
   Search,
-  Check,
   X,
-  Upload,
-  ArrowUpDown,
-  Tag,
-  Layers,
-  Image as ImageIcon
+  Upload
 } from 'lucide-react';
 
 interface ProductManagementProps {
   onPreviewProduct: (product: Product) => void;
 }
+
+const DEFAULT_SIZES = [33, 34, 35, 36, 37, 38, 39, 40, 41, 42];
 
 export const ProductManagement: React.FC<ProductManagementProps> = ({ onPreviewProduct }) => {
   const { products, addProduct, updateProduct, deleteProduct, toggleHotDeal } = useStore();
@@ -39,12 +36,12 @@ export const ProductManagement: React.FC<ProductManagementProps> = ({ onPreviewP
   const [status, setStatus] = useState<ProductStatus>('Publicado');
   const [images, setImages] = useState<string[]>([]);
 
-  // Variations Matrix State
+  // Variations State (mantém stock: 999 internamente para compatibilidade com tipos/banco)
   const [variations, setVariations] = useState<ColorVariation[]>([
     {
       colorName: 'Dourado',
       colorHex: '#C9A84C',
-      sizes: [33, 34, 35, 36, 37, 38, 39, 40, 41, 42].map((sz) => ({ size: sz, stock: 3 }))
+      sizes: DEFAULT_SIZES.map((sz) => ({ size: sz, stock: 999 }))
     }
   ]);
 
@@ -65,7 +62,7 @@ export const ProductManagement: React.FC<ProductManagementProps> = ({ onPreviewP
       {
         colorName: 'Dourado',
         colorHex: '#C9A84C',
-        sizes: [33, 34, 35, 36, 37, 38, 39, 40, 41, 42].map((sz) => ({ size: sz, stock: 3 }))
+        sizes: DEFAULT_SIZES.map((sz) => ({ size: sz, stock: 999 }))
       }
     ]);
     setModalOpen(true);
@@ -127,6 +124,11 @@ export const ProductManagement: React.FC<ProductManagementProps> = ({ onPreviewP
       ? images
       : ['https://images.unsplash.com/photo-1543163521-1bf539c55dd2?q=80&w=800&auto=format&fit=crop'];
 
+    const normalizedVariations: ColorVariation[] = variations.map((v) => ({
+      ...v,
+      sizes: v.sizes.map((s) => ({ size: s.size, stock: s.stock > 0 ? s.stock : 999 }))
+    }));
+
     if (editingProductId) {
       updateProduct(editingProductId, {
         name: name.trim(),
@@ -138,7 +140,7 @@ export const ProductManagement: React.FC<ProductManagementProps> = ({ onPreviewP
         isHotDeal,
         status,
         images: finalImages,
-        variations
+        variations: normalizedVariations
       });
     } else {
       addProduct({
@@ -151,7 +153,7 @@ export const ProductManagement: React.FC<ProductManagementProps> = ({ onPreviewP
         isHotDeal,
         status,
         images: finalImages,
-        variations
+        variations: normalizedVariations
       });
     }
 
@@ -162,19 +164,14 @@ export const ProductManagement: React.FC<ProductManagementProps> = ({ onPreviewP
     const newColor: ColorVariation = {
       colorName: 'Nova Cor',
       colorHex: '#1A1A1A',
-      sizes: [33, 34, 35, 36, 37, 38, 39, 40, 41, 42].map((sz) => ({ size: sz, stock: 2 }))
+      sizes: DEFAULT_SIZES.map((sz) => ({ size: sz, stock: 999 }))
     };
     setVariations((prev) => [...prev, newColor]);
   };
 
-  const handleUpdateStockInMatrix = (colorIdx: number, sizeNum: number, newStock: number) => {
-    setVariations((prev) =>
-      prev.map((c, cIdx) => {
-        if (cIdx !== colorIdx) return c;
-        const newSizes = c.sizes.map((s) => (s.size === sizeNum ? { ...s, stock: Math.max(0, newStock) } : s));
-        return { ...c, sizes: newSizes };
-      })
-    );
+  const handleRemoveColorVariation = (colorIdx: number) => {
+    if (variations.length <= 1) return;
+    setVariations((prev) => prev.filter((_, idx) => idx !== colorIdx));
   };
 
   const filteredProducts = products.filter((p) =>
@@ -192,7 +189,7 @@ export const ProductManagement: React.FC<ProductManagementProps> = ({ onPreviewP
             Gestão de Produtos e Catálogo
           </h2>
           <p className="text-zinc-500 text-xs mt-0.5">
-            Cadastre novos calçados, gerencie fotos e configure a grade de tamanhos (33 ao 42).
+            Cadastre novos calçados, gerencie fotos e configure as cores e grade de tamanhos (33 ao 42).
           </p>
         </div>
 
@@ -299,9 +296,7 @@ export const ProductManagement: React.FC<ProductManagementProps> = ({ onPreviewP
                       className={`px-2.5 py-1 rounded-full text-[10px] font-bold ${
                         p.status === 'Publicado'
                           ? 'bg-emerald-100 text-emerald-800'
-                          : p.status === 'Rascunho'
-                          ? 'bg-amber-100 text-amber-800'
-                          : 'bg-rose-100 text-rose-800'
+                          : 'bg-amber-100 text-amber-800'
                       }`}
                     >
                       {p.status}
@@ -355,7 +350,7 @@ export const ProductManagement: React.FC<ProductManagementProps> = ({ onPreviewP
               {editingProductId ? 'Editar Calçado' : 'Cadastrar Novo Calçado'}
             </h3>
             <p className="text-zinc-500 text-xs mb-6">
-              Preencha os dados e a grade de estoque do calçado.
+              Preencha os dados e as cores do calçado.
             </p>
 
             <form onSubmit={handleSaveProduct} className="space-y-6">
@@ -447,7 +442,6 @@ export const ProductManagement: React.FC<ProductManagementProps> = ({ onPreviewP
                   >
                     <option value="Publicado">Publicado</option>
                     <option value="Rascunho">Rascunho</option>
-                    <option value="Esgotado">Esgotado</option>
                   </select>
                 </div>
               </div>
@@ -563,11 +557,11 @@ export const ProductManagement: React.FC<ProductManagementProps> = ({ onPreviewP
                 )}
               </div>
 
-              {/* Variations Matrix: Color + Size (33 to 42) + Stock */}
+              {/* Variations: Color + Size list (no stock inputs) */}
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-zinc-800 uppercase tracking-wider">
-                    Grade de Estoque por Tamanho (33 ao 42)
+                    Cores e Grade de Tamanhos (33 ao 42)
                   </span>
                   <button
                     type="button"
@@ -580,48 +574,49 @@ export const ProductManagement: React.FC<ProductManagementProps> = ({ onPreviewP
 
                 {variations.map((v, cIdx) => (
                   <div key={cIdx} className="p-4 rounded-2xl bg-white border border-zinc-200 space-y-3 shadow-2xs">
-                    <div className="flex items-center gap-3">
-                      <input
-                        type="text"
-                        value={v.colorName}
-                        onChange={(e) => {
-                          const nameVal = e.target.value;
-                          setVariations((prev) =>
-                            prev.map((item, idx) => (idx === cIdx ? { ...item, colorName: nameVal } : item))
-                          );
-                        }}
-                        className="px-3 py-1.5 rounded-lg border border-zinc-300 text-xs font-bold text-zinc-800"
-                        placeholder="Nome da Cor (Ex: Nude)"
-                      />
-                      <input
-                        type="color"
-                        value={v.colorHex}
-                        onChange={(e) => {
-                          const hexVal = e.target.value;
-                          setVariations((prev) =>
-                            prev.map((item, idx) => (idx === cIdx ? { ...item, colorHex: hexVal } : item))
-                          );
-                        }}
-                        className="w-8 h-8 rounded-lg cursor-pointer border border-zinc-300"
-                      />
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3">
+                        <input
+                          type="text"
+                          value={v.colorName}
+                          onChange={(e) => {
+                            const nameVal = e.target.value;
+                            setVariations((prev) =>
+                              prev.map((item, idx) => (idx === cIdx ? { ...item, colorName: nameVal } : item))
+                            );
+                          }}
+                          className="px-3 py-1.5 rounded-lg border border-zinc-300 text-xs font-bold text-zinc-800"
+                          placeholder="Nome da Cor (Ex: Nude)"
+                        />
+                        <input
+                          type="color"
+                          value={v.colorHex}
+                          onChange={(e) => {
+                            const hexVal = e.target.value;
+                            setVariations((prev) =>
+                              prev.map((item, idx) => (idx === cIdx ? { ...item, colorHex: hexVal } : item))
+                            );
+                          }}
+                          className="w-8 h-8 rounded-lg cursor-pointer border border-zinc-300"
+                        />
+                      </div>
+
+                      {variations.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveColorVariation(cIdx)}
+                          className="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg transition cursor-pointer"
+                          title="Remover cor"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )}
                     </div>
 
-                    {/* Size Stocks Input Row */}
-                    <div className="grid grid-cols-5 sm:grid-cols-10 gap-2 pt-2 border-t border-zinc-100">
-                      {v.sizes.map((s) => (
-                        <div key={s.size} className="text-center">
-                          <span className="block text-[10px] font-bold text-zinc-500 mb-1">
-                            Tam {s.size}
-                          </span>
-                          <input
-                            type="number"
-                            min="0"
-                            value={s.stock}
-                            onChange={(e) => handleUpdateStockInMatrix(cIdx, s.size, parseInt(e.target.value) || 0)}
-                            className="w-full text-center py-1 border border-zinc-300 rounded-lg text-xs font-bold text-zinc-800"
-                          />
-                        </div>
-                      ))}
+                    <div className="pt-2 border-t border-zinc-100">
+                      <span className="text-[11px] text-zinc-500">
+                        Numerações exibidas na vitrine: <strong>{v.sizes.map((s) => s.size).join(', ')}</strong>
+                      </span>
                     </div>
                   </div>
                 ))}
