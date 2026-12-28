@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Product } from '../../types';
-import { Star, ShoppingBag, Eye, Sparkles, AlertCircle } from 'lucide-react';
+import { Star, ShoppingBag, Eye, Sparkles } from 'lucide-react';
 
 interface ProductCardProps {
   product: Product;
@@ -15,15 +15,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onSelectProdu
   const discountPercent = hasPromo
     ? Math.round(((product.originalPrice - product.promotionalPrice!) / product.originalPrice) * 100)
     : 0;
-
-  // Check total stock and low stock warnings
-  const totalStock = product.variations.reduce(
-    (acc, color) => acc + color.sizes.reduce((sAcc, s) => sAcc + s.stock, 0),
-    0
-  );
-
-  const isLowStock = totalStock > 0 && totalStock <= 3;
-  const isOutOfStock = totalStock === 0 || product.status === 'Esgotado';
 
   const displayPrice = hasPromo ? product.promotionalPrice! : product.originalPrice;
 
@@ -48,19 +39,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onSelectProdu
             </span>
           )}
         </div>
-
-        {/* Low Stock Warning Badge */}
-        {isLowStock && (
-          <span className="bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-semibold px-2 py-0.5 rounded-full flex items-center gap-1 shadow-2xs">
-            <AlertCircle className="w-3 h-3 text-amber-600" />
-            Poucas unidades!
-          </span>
-        )}
-        {isOutOfStock && (
-          <span className="bg-zinc-800 text-zinc-200 text-[10px] font-semibold px-2.5 py-0.5 rounded-full">
-            Esgotado
-          </span>
-        )}
       </div>
 
       {/* Image Container with Hover Zoom & Transition */}
@@ -151,15 +129,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onSelectProdu
 
           <button
             onClick={() => onSelectProduct?.(product)}
-            disabled={isOutOfStock}
-            className={`px-4 py-2 rounded-full font-semibold text-xs flex items-center gap-1.5 transition shadow-xs cursor-pointer ${
-              isOutOfStock
-                ? 'bg-zinc-200 text-zinc-500 cursor-not-allowed'
-                : 'gold-gradient text-white hover:brightness-105 hover:scale-[1.03]'
-            }`}
+            className="px-4 py-2 rounded-full font-semibold text-xs flex items-center gap-1.5 transition shadow-xs cursor-pointer gold-gradient text-white hover:brightness-105 hover:scale-[1.03]"
           >
             <ShoppingBag className="w-3.5 h-3.5" />
-            <span>{isOutOfStock ? 'Esgotado' : 'Escolher Modelo'}</span>
+            <span>Escolher Modelo</span>
           </button>
         </div>
       </div>
